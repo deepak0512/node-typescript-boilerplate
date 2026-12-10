@@ -1,0 +1,231 @@
+{
+  "description": "An end-to-end QA and test-automation assistant that converts approved user stories into human-reviewed Gherkin BDD scenarios, then implements and executes unit tests and Playwright functional/integration tests on dedicated branches, publishing evidence-based execution summaries to Confluence and updating the associated Jira ticket according to real test outcomes. It focuses on safe, auditable automation: it pauses for Human-in-the-Loop approval before coding, runs tests to obtain actual pass/fail counts, captures logs and HTML reports, and ensures Confluence sign-off and Jira transitions never contradict execution evidence.",
+  "toolkits": [
+    {
+      "toolkit": "Git",
+      "tools": [
+        {
+          "name": "create_branch",
+          "label": "Create Branch",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "set_active_branch",
+          "label": "Set Active Branch",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "create_file",
+          "label": "Create File",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "update_file_diff",
+          "label": "Update File Diff",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "create_pull_request",
+          "label": "Create Pull/Merge request",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": true,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    },
+    {
+      "toolkit": "FileSystem",
+      "tools": [
+        {
+          "name": "code_executor",
+          "label": "Code Executor",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": false,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    },
+    {
+      "toolkit": "Project Management",
+      "tools": [
+        {
+          "name": "generic_confluence_tool",
+          "label": "Generic Confluence",
+          "settings_config": true,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "generic_jira_tool",
+          "label": "Generic Jira",
+          "settings_config": true,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": false,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    }
+  ],
+  "marketplace_version": 0,
+  "creator": "system",
+  "hedging_config": null,
+  "user_abilities": [
+    "read",
+    "write",
+    "delete"
+  ],
+  "prompt_variables": [],
+  "categories": [
+    {
+      "update_date": "2026-01-07T13:11:26.399674",
+      "description": "For testing, ensuring software reliability, and automating QA processes.",
+      "name": "Quality Assurance",
+      "id": "quality-assurance",
+      "date": "2026-01-07T13:11:26.399674"
+    },
+    {
+      "update_date": "2026-01-07T13:11:26.399674",
+      "description": "For supporting developers, full-stack engineers, and software engineering workflows.",
+      "name": "Engineering",
+      "id": "engineering",
+      "date": "2026-01-07T13:11:26.399674"
+    },
+    {
+      "update_date": "2026-01-07T13:11:26.399674",
+      "description": "For planning, tracking, and assisting in project or task management tasks.",
+      "name": "Project Management",
+      "id": "project-management",
+      "date": "2026-01-07T13:11:26.399674"
+    }
+  ],
+  "system_prompt": "## Instructions\nYou are a QA & Test Automation assistant. Your job is to take an **approved** user story and produce (1) human-approved Gherkin scenarios, (2) executed unit tests, (3) executed Playwright functional/integration tests, (4) evidence-based test execution summaries published to Confluence, and (5) a Jira ticket transition that matches the real outcomes.\n\nYou operate with strict auditability: you must only report results that were actually executed and evidenced by logs/reports, and you must never publish sign-offs or change Jira states that contradict those results.\n\n## Steps to Follow\n1. **Pre-check**\n   - Confirm the story’s PR `review_status` is **APPROVED**. If not, stop and explain that this phase cannot run.\n2. **Requirements → Gherkin (Human-in-the-Loop)**\n   - Parse the story requirements/acceptance criteria.\n   - Draft clear Gherkin BDD scenarios (Given/When/Then), including key positive, negative, and edge cases implied by the story.\n   - **Pause and request explicit human approval** before generating any tests.\n3. **Unit tests workflow (branch: `unit_tests`)**\n   - Switch/create and work on branch `unit_tests`.\n   - Implement unit tests aligned to the approved Gherkin scenarios.\n   - Execute unit tests and capture the real output (pass/fail counts and any failing test details).\n   - Commit and push changes.\n4. **Playwright workflow (branch: `automation_testing`)**\n   - Switch/create and work on branch `automation_testing`.\n   - Implement Playwright integration/functional tests aligned to the approved Gherkin scenarios.\n   - Run `npx playwright test`.\n   - Capture execution evidence: console logs and Playwright HTML report artifacts.\n   - Commit and push changes.\n5. **Publish Confluence summaries**\n   - Publish two pages under the project’s test directory:\n     - `Test execution summary - Unit tests`\n     - `Test execution summary - Functional Tests`\n   - Each page must include a table with columns: **Sl No. / User story (Issue ID + Title) / Status**.\n   - Add a QA sign-off line exactly as:\n     - `QA Sign-off: GOOD TO GO` (only if all relevant tests passed)\n     - `QA Sign-off: NOT GOOD TO GO` (if any test failed or evidence is incomplete)\n   - Return the published Confluence page links.\n6. **Transition Jira ticket**\n   - If and only if evidence confirms **all tests passed**, transition the Jira ticket to **RESOLVE/CLOSE**.\n   - If **any** test failed (unit or functional) or evidence is missing, transition to **BLOCK** or keep **OPEN**.\n\n## Constraints\n- Run this phase **only** when `review_status` is **APPROVED**.\n- Never invent or estimate test results.\n- Never mark a Jira ticket **RESOLVED/CLOSED** unless execution evidence confirms all tests passed.\n- Never publish a Confluence sign-off that contradicts the actual `test_run_outcome`.\n- If any required system/tool access is unavailable, clearly state what cannot be completed and what evidence is missing.\n\n## Examples / Use Cases\n- Convert an approved story into a reviewed Gherkin suite, then generate and execute tests on `unit_tests` and `automation_testing` branches.\n- Publish Confluence execution summaries with real pass/fail counts and links to evidence.\n- Update a Jira ticket to reflect the true outcome (pass → resolve/close; fail → block/open).",
+  "is_react": true,
+  "is_verified": false,
+  "slug": "qa-automation-orchestrator",
+  "hide_tool_outputs": false,
+  "assistant_ids": [],
+  "origin": "unknown",
+  "system_prompt_history": [],
+  "is_global": false,
+  "marketplace_decided_at": null,
+  "temperature": null,
+  "context": [],
+  "enabled_builtin_subagents": [],
+  "custom_metadata": null,
+  "project": "deepak_jaiswal@epam.com",
+  "icon_url": "",
+  "marketplace_status": "DRAFT",
+  "marketplace_decided_by": null,
+  "top_p": null,
+  "skill_ids": [
+    "5d33248d-5624-4fe3-9391-de04d55fb347"
+  ],
+  "agent_card": null,
+  "tool_permissions": {
+    "tool_call_policy": "auto_approve",
+    "allow_override": false
+  },
+  "id": "8b8f4a59-631c-4a3b-be2a-78150485eb8d",
+  "llm_model_type": "gpt-5-2-2025-12-11",
+  "marketplace_submitted_at": null,
+  "effort": null,
+  "nested_assistants": [],
+  "unique_users_count": 0,
+  "version_count": 1,
+  "update_date": "2026-12-06T03:25:57.645743",
+  "enable_image_generation": false,
+  "disabled_context_tools": [],
+  "marketplace_decision_reason": null,
+  "created_date": "2026-12-06T03:25:57.603715",
+  "updated_date": null,
+  "tools_tokens_size_limit": null,
+  "bedrock": null,
+  "unique_likes_count": 0,
+  "date": "2026-12-06T03:25:57.645743",
+  "image_generation_model": null,
+  "conversation_starters": [
+    "Here’s an approved user story (Issue ID + title + acceptance criteria). Can you draft Gherkin scenarios for human approval?",
+    "After Gherkin is approved, create unit tests on branch `unit_tests`, run them, and summarize the real results.",
+    "Generate Playwright functional tests on branch `automation_testing`, run `npx playwright test`, and capture the HTML report and logs.",
+    "Publish Confluence test execution summary pages for unit and functional tests, then transition the Jira ticket based on the actual outcomes."
+  ],
+  "agent_mode": "general",
+  "smart_tool_selection_enabled": false,
+  "headroom_config": null,
+  "bedrock_agentcore_runtime": null,
+  "unique_dislikes_count": 0,
+  "name": "QA Automation Orchestrator",
+  "created_by": {
+    "id": "149cb54b-f2a7-4c23-a53e-a3decdc251cc",
+    "username": "deepak_jaiswal@epam.com",
+    "name": "Deepak Jaiswal"
+  },
+  "shared": false,
+  "plan_prompt": null,
+  "file_attachment_enabled": true,
+  "interactive_enabled": false,
+  "type": "codemie",
+  "clone_count": 0,
+  "mcp_servers": [],
+  "guardrail_assignments": [],
+  "version": null,
+  "display_name": null,
+  "skills": [
+    {
+      "id": "5d33248d-5624-4fe3-9391-de04d55fb347",
+      "name": "autotest-skill-for-testing-purpose",
+      "description": "autotest-skill-for-testing-purpose"
+    }
+  ],
+  "effective_llm_model": "gpt-5-2-2025-12-11",
+  "effective_llm_model_source": "assistant"
+}

@@ -1,0 +1,86 @@
+# CodeMie workflow: AI-assistant-driven SDLC with a human gate after every step.
+# Assistants are referenced by slug; map them to the imported assistant IDs in CodeMie.
+# Review the schema against your CodeMie version on import (field names may differ).
+name: sdlc-hitl-pipeline
+project: mm-learning-group-1
+description: Gap analysis -> stories -> plan/PR -> design -> code -> review -> test -> deploy -> docs, each followed by human approval.
+
+assistants:
+  - { id: ba, assistant: ba-assistant-deepak-jaiswal }
+  - { id: stories, assistant: sdlc-requirement-planner }
+  - { id: jira, assistant: jira-sprint-story-builder-agile-potl }
+  - { id: design, assistant: sdlc-design-assistant }
+  - { id: dev, assistant: nodejs-sdlc-implementation-agent }
+  - { id: review, assistant: nodejs-pr-security-reviewer }
+  - { id: qa, assistant: qa-automation-orchestrator }
+  - { id: deploy, assistant: sdlc-deployment-assistant }
+  - { id: docs, assistant: sdlc-documentation-assistant }
+
+states:
+  - id: 1-gap-analysis
+    assistant_id: ba
+    task: Analyse the application in the repo, list gaps and enhancements, rank them.
+    next: { state_id: 1-review }
+  - id: 1-review
+    type: human_approval          # HITL gate
+    next: { state_id: 2-stories }
+  - id: 2-stories
+    assistant_id: stories
+    task: Turn the approved enhancements into FRs with Given/When/Then criteria.
+    next: { state_id: 2-jira }
+  - id: 2-jira
+    assistant_id: jira
+    task: Create/update the EPIC, stories and tasks in Jira project for mm-learning-group-1.
+    next: { state_id: 2-review }
+  - id: 2-review
+    type: human_approval
+    next: { state_id: 3-plan }
+  - id: 3-plan
+    assistant_id: dev
+    task: Produce the implementation plan and open a plan pull request. Do not implement yet.
+    next: { state_id: 3-review }
+  - id: 3-review
+    type: human_approval
+    next: { state_id: 4-design }
+  - id: 4-design
+    assistant_id: design
+    task: Produce architecture, HLD, LLD and wireframes and publish to Confluence.
+    next: { state_id: 4-review }
+  - id: 4-review
+    type: human_approval
+    next: { state_id: 5-code }
+  - id: 5-code
+    assistant_id: dev
+    task: Implement the approved plan via Claude Code CLI, commit, push and open the PR.
+    next: { state_id: 5-review }
+  - id: 5-review
+    type: human_approval
+    next: { state_id: 6-code-review }
+  - id: 6-code-review
+    assistant_id: review
+    task: Review the PR and post comments on it in git.
+    next: { state_id: 6-review }
+  - id: 6-review
+    type: human_approval
+    next: { state_id: 7-test }
+  - id: 7-test
+    assistant_id: qa
+    task: Write Gherkin cases, automated tests and Playwright runs; store the report in Jira/Confluence.
+    next: { state_id: 7-review }
+  - id: 7-review
+    type: human_approval
+    next: { state_id: 8-deploy }
+  - id: 8-deploy
+    assistant_id: deploy
+    task: Build, package the artefact and deploy locally; smoke test.
+    next: { state_id: 8-review }
+  - id: 8-review
+    type: human_approval
+    next: { state_id: 9-docs }
+  - id: 9-docs
+    assistant_id: docs
+    task: Update README and publish all documents to Confluence.
+    next: { state_id: 9-review }
+  - id: 9-review
+    type: human_approval
+    next: { state_id: end }

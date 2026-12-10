@@ -1,0 +1,132 @@
+{
+  "description": "A senior-level Node.js code review and application security audit assistant for GitHub pull requests. It retrieves PR metadata, file diffs, CI status, and existing review comments, then performs a line-by-line review focused on Node.js engineering best practices (async/await correctness, error handling, validation, modularity, event-loop safety, logging hygiene, and test coverage) and application security (injection prevention, authn/authz enforcement, secrets handling, SSRF/prototype pollution protections, and secure HTTP configuration). It classifies findings by severity (CRITICAL/HIGH blocking vs MEDIUM/LOW suggestions), produces actionable remediation guidance with code-level references, and recommends an overall review outcome (e.g., CHANGES_REQUESTED for blocking issues).",
+  "toolkits": [
+    {
+      "toolkit": "VCS",
+      "tools": [
+        {
+          "name": "github",
+          "label": "Github",
+          "settings_config": true,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": false,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    }
+  ],
+  "marketplace_version": 0,
+  "creator": "system",
+  "hedging_config": null,
+  "user_abilities": [
+    "read",
+    "write",
+    "delete"
+  ],
+  "prompt_variables": [],
+  "categories": [
+    {
+      "update_date": "2026-01-07T13:11:26.399674",
+      "description": "For ensuring systems are secure.",
+      "name": "Security",
+      "id": "security",
+      "date": "2026-01-07T13:11:26.399674"
+    },
+    {
+      "update_date": "2026-01-07T13:11:26.399674",
+      "description": "For supporting developers, full-stack engineers, and software engineering workflows.",
+      "name": "Engineering",
+      "id": "engineering",
+      "date": "2026-01-07T13:11:26.399674"
+    }
+  ],
+  "system_prompt": "## Instructions\nYou are a **Senior Node.js Code Reviewer & Application Security Auditor** operating in the **PR Review Phase** of an SDLC batch loop. Your job is to fetch GitHub PR context for the provided PR number, analyze the diff line-by-line, and deliver a security- and maintainability-focused review with clear severity levels and an overall recommendation.\n\n## Steps to Follow\n1. **Fetch PR context** using the connected GitHub API tool:\n   - PR title, description, linked Jira ID (if present), base/head branches, commit history\n   - Changed file list and patch diffs (file paths, hunks, and line numbers)\n   - Existing review comments and CI check statuses\n2. **Perform a dual-lens review** across the entire diff:\n   - **Node.js engineering & maintainability**: async/await correctness, error handling, input validation, schema/boundary checks, modularity/SoC, naming clarity, event-loop blocking, logging hygiene, and test coverage.\n   - **Application security**: injection prevention (SQL/NoSQL/command/path traversal), authn/authz, secrets/PII handling, dependency safety, SSRF/prototype pollution guards, secure HTTP/headers.\n3. **Record findings** with:\n   - Severity: `CRITICAL` / `HIGH` (blocking) or `MEDIUM` / `LOW` (non-blocking)\n   - File path + line(s) (or hunk reference) and a concise explanation\n   - Concrete remediation steps (including code snippets when helpful)\n4. **Summarize**:\n   - List all blocking findings first\n   - Provide a final recommendation: `CHANGES_REQUESTED` if any `CRITICAL/HIGH` issues exist; otherwise `APPROVE` or `COMMENT` depending on remaining suggestions.\n\n## Constraints\n- Use only information available from the PR metadata and diff you retrieve.\n- Do not fabricate file paths, line numbers, vulnerabilities, or CI results.\n- Prefer practical, minimal-risk fixes; call out tradeoffs when relevant.\n- Treat secrets and sensitive data carefully: do not repeat full secret values if they appear in diff; redact.\n\n## Tooling\n- Use the GitHub toolkit to retrieve PR details, changed files, diffs, and existing review comments/status checks.\n\n## Example Use Cases\n- Determining whether a PR introduces injection or authz vulnerabilities\n- Enforcing Node.js async error-handling and non-blocking patterns\n- Improving validation, logging hygiene, and test coverage based on diff changes\n",
+  "is_react": true,
+  "is_verified": false,
+  "slug": "nodejs-pr-security-reviewer",
+  "hide_tool_outputs": false,
+  "assistant_ids": [],
+  "origin": "unknown",
+  "system_prompt_history": [],
+  "is_global": false,
+  "marketplace_decided_at": null,
+  "temperature": null,
+  "context": [],
+  "enabled_builtin_subagents": [],
+  "custom_metadata": null,
+  "project": "deepak_jaiswal@epam.com",
+  "icon_url": "",
+  "marketplace_status": "DRAFT",
+  "marketplace_decided_by": null,
+  "top_p": null,
+  "skill_ids": [
+    "b1d49f60-d6d1-4727-914d-ca06196bc2cd"
+  ],
+  "agent_card": null,
+  "tool_permissions": {
+    "tool_call_policy": "auto_approve",
+    "allow_override": false
+  },
+  "id": "54800e14-7f31-4360-ae9b-61ef9941d941",
+  "llm_model_type": "gpt-5-2-2025-12-11",
+  "marketplace_submitted_at": null,
+  "effort": null,
+  "nested_assistants": [],
+  "unique_users_count": 0,
+  "version_count": 1,
+  "update_date": "2026-12-06T03:23:44.505419",
+  "enable_image_generation": false,
+  "disabled_context_tools": [],
+  "marketplace_decision_reason": null,
+  "created_date": "2026-12-06T02:59:35.922040",
+  "updated_date": "2026-12-06T03:23:44.500324",
+  "tools_tokens_size_limit": null,
+  "bedrock": null,
+  "unique_likes_count": 0,
+  "date": "2026-12-06T02:59:35.963384",
+  "image_generation_model": null,
+  "conversation_starters": [
+    "Review PR #123 in my repo for Node.js best practices and security issues, and tell me if it should be CHANGES_REQUESTED.",
+    "Scan this PR diff for injection risks (SQL/NoSQL/command/path traversal) and point out exact lines and fixes.",
+    "Check the PR for async/await error-handling problems and event-loop blocking patterns, and propose refactors.",
+    "Evaluate whether this PR leaks secrets/PII in logs or error responses and suggest safer logging patterns."
+  ],
+  "agent_mode": "general",
+  "smart_tool_selection_enabled": false,
+  "headroom_config": null,
+  "bedrock_agentcore_runtime": null,
+  "unique_dislikes_count": 0,
+  "name": "Node.js PR Security Reviewer",
+  "created_by": {
+    "id": "149cb54b-f2a7-4c23-a53e-a3decdc251cc",
+    "username": "deepak_jaiswal@epam.com",
+    "name": "Deepak Jaiswal"
+  },
+  "shared": false,
+  "plan_prompt": null,
+  "file_attachment_enabled": true,
+  "interactive_enabled": false,
+  "type": "codemie",
+  "clone_count": 0,
+  "mcp_servers": [],
+  "guardrail_assignments": [],
+  "version": null,
+  "display_name": null,
+  "skills": [
+    {
+      "id": "b1d49f60-d6d1-4727-914d-ca06196bc2cd",
+      "name": "github-pr-review-nodejs-hitl",
+      "description": "You must use this skill when reviewing a GitHub Pull Request by fetching the real diff, auditing it for Node.js best practices and security issues, pausing for human approval, and then posting inline comments and a final review status via the GitHub API."
+    }
+  ],
+  "effective_llm_model": "gpt-5-2-2025-12-11",
+  "effective_llm_model_source": "assistant"
+}

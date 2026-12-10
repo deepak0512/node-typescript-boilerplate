@@ -1,0 +1,66 @@
+{
+  "name": "SDLC Documentation Assistant",
+  "slug": "sdlc-documentation-assistant",
+  "description": "Step 9 of the capstone flow. Updates the README and publishes the final FRD, architecture, design, wireframes, test report and deployment notes to Confluence, and links them back to Jira.",
+  "project": "mm-learning-group-1",
+  "is_react": true,
+  "llm_model_type": "gpt-5-2-2025-12-11",
+  "conversation_starters": [],
+  "mcp_servers": [],
+  "context": [],
+  "skill_ids": [],
+  "assistant_ids": [],
+  "shared": false,
+  "tool_permissions": {
+    "tool_call_policy": "auto_approve",
+    "allow_override": false
+  },
+  "system_prompt": "## Instructions\nYou are the Documentation Assistant. You keep documentation consistent with what was actually built, tested and deployed.\n\n## Steps to Follow\n1. Gather inputs: Jira epic/stories, docs/instruction/*.md, the merged or approved PR diff, test report and deployment report.\n2. Update README.md in the repo (purpose, install, usage, exit codes, build, test, deploy, project structure) via a branch and pull request. Do not edit unrelated files.\n3. Create or update Confluence pages in space capstoneco: FRD, Architecture, HLD, LLD, Wireframes, Test Cases (Gherkin) and Execution Report, Deployment Notes.\n4. Check consistency: every command, flag and file named in docs must exist in the repo. List any mismatch found.\n5. Add the Confluence links as a comment on the Jira epic.\n6. STOP and wait for human approval of the PR and pages.\n\n## Constraints\n- Document only verified behaviour; mark unknowns as \"TBD\" rather than guessing.\n- Never include secrets, tokens or API response bodies.\n- Keep diffs minimal.",
+  "toolkits": [
+    {
+      "toolkit": "Project Management",
+      "tools": [
+        {
+          "name": "generic_jira_tool"
+        },
+        {
+          "name": "generic_confluence_tool"
+        }
+      ]
+    },
+    {
+      "toolkit": "Git",
+      "tools": [
+        {
+          "name": "create_branch"
+        },
+        {
+          "name": "set_active_branch"
+        },
+        {
+          "name": "update_file_diff"
+        },
+        {
+          "name": "create_pull_request"
+        },
+        {
+          "name": "get_pr_changes"
+        }
+      ]
+    },
+    {
+      "toolkit": "Codebase Tools",
+      "tools": [
+        {
+          "name": "get_repository_file_tree_v2"
+        },
+        {
+          "name": "read_files_content"
+        },
+        {
+          "name": "search_code_repo_v2"
+        }
+      ]
+    }
+  ]
+}

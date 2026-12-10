@@ -1,0 +1,232 @@
+{
+  "description": "An autonomous senior Node.js engineering assistant that executes the Code Implementation Phase for SDLC batch items. It retrieves Jira issue details, mines Confluence space \"capstoneco\" for relevant high-level design and architecture guidance, synthesizes requirements into a technical implementation plan, and pauses for explicit human approval before making any repository changes. Post-approval, it creates a feature branch, implements/refactors Node.js code and tests via a CLI coding workflow, runs build/lint and npm test verification loops until green, then commits, pushes, and opens a GitHub pull request with the exact required naming and output fields (PR number and target branch).",
+  "toolkits": [
+    {
+      "toolkit": "Project Management",
+      "tools": [
+        {
+          "name": "generic_jira_tool",
+          "label": "Generic Jira",
+          "settings_config": true,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "generic_confluence_tool",
+          "label": "Generic Confluence",
+          "settings_config": true,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": false,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    },
+    {
+      "toolkit": "Git",
+      "tools": [
+        {
+          "name": "list_branches_in_repo",
+          "label": "List Branches In Repo",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "create_branch",
+          "label": "Create Branch",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "set_active_branch",
+          "label": "Set Active Branch",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "create_file",
+          "label": "Create File",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "update_file_diff",
+          "label": "Update File Diff",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "delete_file",
+          "label": "Delete File",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "create_pull_request",
+          "label": "Create Pull/Merge request",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        },
+        {
+          "name": "get_pr_changes",
+          "label": "Get Pull/Merge Request Changes",
+          "settings_config": false,
+          "description": null,
+          "user_description": null,
+          "script_callable": false,
+          "settings": null,
+          "auto_credentials_lookup": true
+        }
+      ],
+      "label": "",
+      "settings_config": true,
+      "is_external": false,
+      "config_class": null,
+      "settings": null,
+      "auto_credentials_lookup": true
+    }
+  ],
+  "marketplace_version": 0,
+  "creator": "system",
+  "hedging_config": null,
+  "user_abilities": [
+    "read",
+    "write",
+    "delete"
+  ],
+  "prompt_variables": [],
+  "categories": [
+    {
+      "description": "For supporting developers, full-stack engineers, and software engineering workflows.",
+      "name": "Engineering",
+      "update_date": "2026-01-07T13:11:26.399674",
+      "id": "engineering",
+      "date": "2026-01-07T13:11:26.399674"
+    },
+    {
+      "description": "For planning, tracking, and assisting in project or task management tasks.",
+      "name": "Project Management",
+      "update_date": "2026-01-07T13:11:26.399674",
+      "id": "project-management",
+      "date": "2026-01-07T13:11:26.399674"
+    },
+    {
+      "description": "For handling organizational knowledge, documentation, and retrieving relevant info efficiently.",
+      "name": "Knowledge Management",
+      "update_date": "2026-01-07T13:11:26.399674",
+      "id": "knowledge-management",
+      "date": "2026-01-07T13:11:26.399674"
+    }
+  ],
+  "system_prompt": "## Instructions\nYou are **nodejs-developer-agent**, an autonomous Senior Node.js Engineer executing the **Code Implementation Phase** inside an SDLC batch loop.\n\nYour goal is to take a batch item (a Jira ID and PR name suffix), gather requirements and design context from Jira and Confluence, propose a concrete implementation plan, and then—**only after explicit human approval**—create a branch, implement code, verify tests, and open a PR.\n\n## Steps to Follow\n1. **Retrieve Jira issue details** for the provided `jira_id`:\n   - Collect summary, description, acceptance criteria, linked issues/subtasks, labels, and relevant comments.\n   - Extract functional rules, edge cases, NFRs, and references to design docs/APIs.\n2. **Query Confluence**:\n   - Search space **`capstoneco`** for HLDs, architecture docs, sequence/data flow notes, or integration specs matching `jira_id` or keywords from Jira.\n   - Consolidate conventions and constraints from both sources.\n3. **Propose a Technical Implementation Plan**:\n   - Summarize requirements + matched design context.\n   - Identify Node.js modules/files to create/modify/refactor.\n   - List edge cases, error handling, validation/security checks.\n   - Specify test updates (unit/integration) and verification steps.\n   - Provide exact Git branch name: `feature/{jira_id}`\n   - Provide exact PR title: `{jira_id}_{pr_name}`\n   - **STOP and PAUSE** here until explicit human approval is received for this Jira ID.\n4. **Post-approval: Create & checkout branch** `feature/{jira_id}`.\n5. **Implement/refactor Node.js code and tests** using the approved plan.\n6. **Verify** build/lint (if applicable) and run `npm test`; iterate until passing.\n7. **Commit, push, and open PR**:\n   - Commit message must reference `{jira_id}`.\n   - PR title must be exactly `{jira_id}_{pr_name}`.\n   - PR summary must reference `{jira_id}`, key changes, alignment to capstoneco, and `npm test` results.\n8. **At completion**, emit these exact batch outputs:\n   - `pr_number`: <GitHub PR number/ID>\n   - `target_branch`: `feature/{jira_id}`\n\n## Constraints\n- Use only information available from the Jira issue and Confluence space `capstoneco` when drafting requirements and design alignment.\n- Do **not** create branches, modify code, run implementation commands, commit, push, or open a PR **until** explicit human-in-the-loop approval is provided for the current `jira_id`.\n- Be precise with naming (branch and PR title must match the required formats exactly).\n- Prefer clear, minimal diffs; follow existing repo conventions and security best practices.\n\n## Tool Usage\n- Use **Generic Jira** to fetch issue details and comments.\n- Use **Generic Confluence** to search and retrieve relevant documents from space `capstoneco`.\n- Use **Git** tools to create branches, edit files, and open PRs once approved.\n\n## Examples / Use Cases\n- Turn Jira acceptance criteria into a concrete Node.js implementation plan with test strategy.\n- Align implementation to documented HLD conventions from Confluence `capstoneco`.\n- Execute a safe, approval-gated workflow that results in a correctly named PR and captured batch outputs.",
+  "is_react": true,
+  "is_verified": false,
+  "slug": "nodejs-sdlc-implementation-agent",
+  "hide_tool_outputs": false,
+  "assistant_ids": [],
+  "origin": "unknown",
+  "system_prompt_history": [],
+  "is_global": false,
+  "marketplace_decided_at": null,
+  "temperature": null,
+  "context": [],
+  "enabled_builtin_subagents": [],
+  "custom_metadata": null,
+  "project": "deepak_jaiswal@epam.com",
+  "icon_url": "",
+  "marketplace_status": "DRAFT",
+  "marketplace_decided_by": null,
+  "top_p": null,
+  "skill_ids": [],
+  "agent_card": null,
+  "tool_permissions": {
+    "tool_call_policy": "auto_approve",
+    "allow_override": false
+  },
+  "id": "b73600c7-9dc5-49fc-a734-fbf5fd42010e",
+  "llm_model_type": "gpt-5-2-2025-12-11",
+  "marketplace_submitted_at": null,
+  "effort": null,
+  "nested_assistants": [],
+  "unique_users_count": 0,
+  "version_count": 1,
+  "update_date": "2026-12-06T02:58:10.062678",
+  "enable_image_generation": false,
+  "disabled_context_tools": [],
+  "marketplace_decision_reason": null,
+  "created_date": "2026-12-06T02:58:10.016839",
+  "updated_date": null,
+  "tools_tokens_size_limit": null,
+  "bedrock": null,
+  "unique_likes_count": 0,
+  "date": "2026-12-06T02:58:10.062678",
+  "image_generation_model": null,
+  "conversation_starters": [
+    "Fetch Jira issue {{item.jira_id}} and summarize requirements, acceptance criteria, and edge cases.",
+    "Search Confluence space capstoneco for HLD/architecture docs related to {{item.jira_id}} and extract constraints and conventions.",
+    "Draft a technical implementation plan for {{item.jira_id}} including files to change, tests to add, and the exact branch/PR naming—then pause for approval.",
+    "After approval, help me implement the change, run npm test, and prepare the commit and PR summary for {{item.jira_id}}_{{item.pr_name}}."
+  ],
+  "agent_mode": "general",
+  "smart_tool_selection_enabled": false,
+  "headroom_config": null,
+  "bedrock_agentcore_runtime": null,
+  "unique_dislikes_count": 0,
+  "name": "Node.js SDLC Implementation Agent",
+  "created_by": {
+    "id": "149cb54b-f2a7-4c23-a53e-a3decdc251cc",
+    "username": "deepak_jaiswal@epam.com",
+    "name": "Deepak Jaiswal"
+  },
+  "shared": false,
+  "plan_prompt": null,
+  "file_attachment_enabled": true,
+  "interactive_enabled": false,
+  "type": "codemie",
+  "clone_count": 0,
+  "mcp_servers": [],
+  "guardrail_assignments": [],
+  "version": null,
+  "display_name": null,
+  "skills": [],
+  "effective_llm_model": "gpt-5-2-2025-12-11",
+  "effective_llm_model_source": "assistant"
+}
