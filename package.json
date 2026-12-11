@@ -27,6 +27,7 @@
   "scripts": {
     "start": "node build/src/main.js",
     "doc-sync": "node build/doc-sync/bin.js",
+    "web": "node build/doc-sync/web.js",
     "clean": "rimraf coverage build tmp",
     "prebuild": "npm run lint && npm run check-types",
     "check-types": "tsc --noEmit -p tsconfig.json",
@@ -38,6 +39,7 @@
     "test:coverage": "vitest run unit --config __tests__/vitest.config.ts --coverage.enabled --coverage.all",
     "test:coverage:all": "vitest run --config __tests__/vitest.config.ts --coverage.enabled --coverage.all",
     "test:integration": "vitest run integration --config __tests__/vitest.config.ts",
+    "test:e2e": "npm --prefix e2e ci && npm --prefix e2e exec playwright install chromium && npm --prefix e2e test",
     "test:watch": "vitest unit --config __tests__/vitest.config.ts",
     "prettier": "prettier \"{src,__{tests}__}/**/*.{ts,mts}\" --config .prettierrc --write",
     "prettier:check": "prettier \"{src,__{tests}__}/**/*.{ts,mts}\" --config .prettierrc --check"

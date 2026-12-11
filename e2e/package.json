@@ -1,0 +1,12 @@
+{
+  "name": "doc-sync-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Playwright UI tests, kept in their own package so the root install and Vitest stay unaffected.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.65.2"
+  }
+}
