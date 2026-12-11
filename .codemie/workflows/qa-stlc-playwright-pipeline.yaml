@@ -1,0 +1,42 @@
+# CodeMie workflow: end-to-end STLC for a target demo web app, gated before any push/PR.
+name: qa-stlc-playwright-pipeline
+project: mm-learning-group-1
+description: Requirement analysis -> test design -> framework setup -> automation -> execution/reporting -> gated PR.
+
+assistants:
+  - { id: qa, assistant: qa-stlc-playwright-architect }
+
+inputs:
+  target_url: "https://demo.playwright.dev/todomvc"
+  scope: "Add, complete, edit, delete and filter todo items; persistence across reload; empty-input and pluralization edge cases"
+  base_branch: main
+  feature_branch: qa/stlc-playwright-e2e
+
+states:
+  - id: 1-test-plan
+    assistant_id: qa
+    task: Analyse {{target_url}} for scope {{scope}} and write docs/qa-stlc/STLC_Test_Plan.md.
+    next: { state_id: 2-test-cases }
+  - id: 2-test-cases
+    assistant_id: qa
+    task: Write docs/qa-stlc/Test_Cases.md with traceable Test IDs for every in-scope flow and edge case.
+    next: { state_id: 3-framework }
+  - id: 3-framework
+    assistant_id: qa
+    task: Set up/extend the Playwright TypeScript POM project (pages/, tests/, fixtures/, config).
+    next: { state_id: 4-automation }
+  - id: 4-automation
+    assistant_id: qa
+    task: Implement page objects and specs for every Test ID from step 2.
+    next: { state_id: 5-execute }
+  - id: 5-execute
+    assistant_id: qa
+    task: Run the suite headless and write docs/qa-stlc/Test_Execution_Summary.md from the real results.
+    next: { state_id: 6-review }
+  - id: 6-review
+    type: human_approval          # required before any push or PR
+    next: { state_id: 7-pr }
+  - id: 7-pr
+    assistant_id: qa
+    task: Push {{feature_branch}} and open the pull request against {{base_branch}}.
+    next: { state_id: end }
