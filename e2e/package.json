@@ -1,0 +1,16 @@
+{
+  "name": "qa-stlc-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Playwright TypeScript STLC automation for the target demo app, kept as its own package so it does not affect the root install or test tooling.",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "~1.65.2",
+    "@types/node": "^24.19.5",
+    "typescript": "~6.0.2"
+  }
+}

@@ -1,0 +1,62 @@
+name: Playwright E2E (STLC Pipeline)
+
+on:
+  push:
+    branches:
+      - qa/stlc-playwright-e2e
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2e
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: qa/stlc-playwright-e2e
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+        working-directory: e2e
+
+      - name: Install Chromium browser
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+
+      - name: Run Playwright tests (list reporter)
+        id: run_tests
+        run: |
+          set -o pipefail
+          npx playwright test --reporter=list 2>&1 | tee playwright-list-output.txt
+        working-directory: e2e
+
+      - name: Publish raw output to Step Summary
+        if: always()
+        run: |
+          {
+            echo "## Playwright Raw Output (Copy for CodeMie 5b-report)"
+            echo '```text'
+            cat e2e/playwright-list-output.txt 2>/dev/null || echo "No output generated."
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-results
+          path: |
+            e2e/playwright-list-output.txt
+            e2e/playwright-report/**
+            e2e/test-results/**
+          if-no-files-found: ignore

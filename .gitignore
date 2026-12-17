@@ -31,3 +31,8 @@ mise.local.toml
 
 # Misc
 .DS_Store
+
+# Playwright (e2e/)
+e2e/node_modules/
+playwright-report/
+test-results/
